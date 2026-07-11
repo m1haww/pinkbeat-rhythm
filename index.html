@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PinkBeat — Cyberpunk Neon Rhythm Game</title>
+<meta name="description" content="PinkBeat is a Plinko-inspired neon rhythm game. Three lanes, hot pink beats, electric violet drops and cyan combos — tap to the pulse of a cyberpunk club.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0518;
+    --bg2:#180a2c;
+    --pink:#ff2d95;
+    --pink2:#ff6ec4;
+    --violet:#a020ff;
+    --violet2:#7c1ecf;
+    --cyan:#20e6ff;
+    --off:#f6f0ff;
+    --muted:#c9b8e6;
+    --card:rgba(255,255,255,.04);
+    --card-b:rgba(255,45,149,.28);
+    --card-b2:rgba(160,32,255,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--bg);color:var(--off);
+    font-family:"Rajdhani","Chakra Petch",system-ui,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4,.brand,.eyebrow,.cta,.stat .k,.stat .v,.nav-item,.chip,.combo-num{
+    font-family:"Orbitron","Rajdhani",system-ui,sans-serif;letter-spacing:.08em;
+  }
+  a{color:var(--pink);text-decoration:none;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px;}
+
+  /* ====== GLOBAL BG — synthwave grid + spotlights ====== */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 15% 10%,rgba(255,45,149,.22),transparent 55%),
+      radial-gradient(ellipse at 85% 30%,rgba(160,32,255,.22),transparent 55%),
+      radial-gradient(ellipse at 50% 100%,rgba(32,230,255,.14),transparent 60%),
+      linear-gradient(180deg,#0d0518 0%,#180a2c 55%,#0d0518 100%);
+  }
+  body::after{
+    content:"";position:fixed;left:-10%;right:-10%;bottom:-20%;height:60%;z-index:-1;
+    background:
+      linear-gradient(180deg,transparent 0%,rgba(13,5,24,.8) 100%),
+      repeating-linear-gradient(90deg,transparent 0 60px,rgba(255,45,149,.28) 60px 62px),
+      repeating-linear-gradient(0deg,transparent 0 40px,rgba(32,230,255,.24) 40px 42px);
+    transform:perspective(600px) rotateX(62deg);
+    transform-origin:50% 0%;
+    opacity:.55;pointer-events:none;
+  }
+
+  /* ====== NAV ====== */
+  nav{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(180deg,rgba(13,5,24,.9),rgba(13,5,24,.55));
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,45,149,.22);
+    box-shadow:0 4px 24px rgba(160,32,255,.12);
+  }
+  .navbar{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;max-width:1160px;margin:0 auto;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15px;
+    text-shadow:0 0 10px rgba(255,45,149,.7);}
+  .brand .pulse-dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--pink);
+    box-shadow:0 0 8px var(--pink),0 0 20px var(--pink),0 0 30px rgba(255,45,149,.6);
+    animation:pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);box-shadow:0 0 8px var(--pink),0 0 18px var(--pink),0 0 28px rgba(255,45,149,.5);}
+    50%{transform:scale(1.4);box-shadow:0 0 14px var(--pink),0 0 28px var(--pink),0 0 44px rgba(255,45,149,.85);}
+  }
+  .navlinks{display:flex;gap:6px;}
+  .nav-item{
+    padding:8px 14px;border-radius:20px;color:var(--muted);font-size:12px;font-weight:600;
+    border:1px solid transparent;transition:.2s;
+  }
+  .nav-item:hover{color:var(--off);border-color:rgba(255,45,149,.4);
+    box-shadow:0 0 12px rgba(255,45,149,.4) inset;}
+  @media(max-width:680px){.navlinks{display:none;}}
+
+  /* ====== HERO ====== */
+  .hero{position:relative;padding:90px 0 80px;text-align:center;overflow:hidden;}
+  .eyebrow{font-size:12px;letter-spacing:8px;color:var(--cyan);margin-bottom:14px;font-weight:700;
+    text-shadow:0 0 10px rgba(32,230,255,.8);}
+  h1.title{
+    font-size:clamp(58px,12vw,132px);font-weight:900;line-height:.92;letter-spacing:.05em;
+    background:linear-gradient(180deg,#fff 0%,#ff6ec4 45%,#ff2d95 70%,#a020ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:
+      0 0 30px rgba(255,45,149,.5),
+      0 0 60px rgba(160,32,255,.35);
+    filter:drop-shadow(0 0 24px rgba(255,45,149,.55));
+    margin-bottom:18px;
+  }
+  h1.title .flick{animation:flicker 4s infinite;}
+  @keyframes flicker{
+    0%,92%,100%{opacity:1;}
+    94%{opacity:.55;}
+    96%{opacity:1;}
+    97%{opacity:.7;}
+  }
+  .lead{max-width:660px;margin:0 auto 34px;color:var(--muted);font-size:19px;font-weight:500;}
+  .cta-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 30px;border-radius:999px;font-weight:800;font-size:14px;
+    letter-spacing:.18em;text-transform:uppercase;cursor:pointer;
+    background:transparent;color:var(--off);
+    border:2px solid var(--pink);
+    box-shadow:0 0 14px rgba(255,45,149,.55),inset 0 0 14px rgba(255,45,149,.2);
+    text-shadow:0 0 8px rgba(255,45,149,.8);
+    transition:.18s;
+  }
+  .cta:hover{
+    background:rgba(255,45,149,.12);
+    box-shadow:0 0 24px rgba(255,45,149,.9),0 0 48px rgba(255,45,149,.5),inset 0 0 20px rgba(255,45,149,.3);
+    transform:translateY(-2px);
+  }
+  .cta.alt{border-color:var(--cyan);color:var(--off);
+    box-shadow:0 0 14px rgba(32,230,255,.55),inset 0 0 14px rgba(32,230,255,.2);
+    text-shadow:0 0 8px rgba(32,230,255,.8);}
+  .cta.alt:hover{
+    background:rgba(32,230,255,.12);
+    box-shadow:0 0 24px rgba(32,230,255,.9),0 0 48px rgba(32,230,255,.5),inset 0 0 20px rgba(32,230,255,.3);
+  }
+  .stats-row{display:flex;justify-content:center;gap:16px;margin-top:44px;flex-wrap:wrap;}
+  .stat{
+    background:linear-gradient(180deg,rgba(255,45,149,.08),rgba(160,32,255,.05));
+    border:1px solid rgba(255,45,149,.35);
+    border-radius:14px;padding:14px 22px;min-width:140px;
+    box-shadow:0 0 18px rgba(255,45,149,.18),inset 0 0 14px rgba(160,32,255,.08);
+  }
+  .stat .k{font-size:10px;letter-spacing:3px;color:var(--cyan);opacity:.9;font-weight:700;}
+  .stat .v{font-size:26px;font-weight:800;color:var(--off);margin-top:2px;
+    text-shadow:0 0 12px rgba(255,45,149,.6);}
+
+  /* ====== SECTIONS ====== */
+  section{padding:90px 0;position:relative;}
+  section h2{
+    font-size:clamp(30px,5vw,48px);text-align:center;margin-bottom:14px;font-weight:800;
+    background:linear-gradient(180deg,#fff,#ff6ec4);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(255,45,149,.35);
+  }
+  section .sub{text-align:center;color:var(--muted);max-width:660px;margin:0 auto 54px;
+    font-size:16px;font-weight:500;}
+
+  /* features grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;}
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(160,32,255,.05));
+    border:1px solid rgba(255,45,149,.25);
+    border-radius:18px;padding:26px;
+    transition:.22s;
+    box-shadow:0 0 20px rgba(160,32,255,.08);
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(255,45,149,.7);
+    box-shadow:0 0 30px rgba(255,45,149,.35),inset 0 0 20px rgba(160,32,255,.12);
+  }
+  .card .ico{
+    width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,rgba(255,45,149,.25),rgba(160,32,255,.15));
+    border:1px solid rgba(255,45,149,.5);margin-bottom:16px;
+    box-shadow:0 0 16px rgba(255,45,149,.4),inset 0 0 10px rgba(255,45,149,.2);
+  }
+  .card:nth-child(2n) .ico{
+    background:linear-gradient(135deg,rgba(32,230,255,.25),rgba(160,32,255,.15));
+    border-color:rgba(32,230,255,.5);
+    box-shadow:0 0 16px rgba(32,230,255,.4),inset 0 0 10px rgba(32,230,255,.2);
+  }
+  .card:nth-child(3n) .ico{
+    background:linear-gradient(135deg,rgba(160,32,255,.28),rgba(255,45,149,.15));
+    border-color:rgba(160,32,255,.55);
+    box-shadow:0 0 16px rgba(160,32,255,.45),inset 0 0 10px rgba(160,32,255,.2);
+  }
+  .card h3{font-size:18px;margin-bottom:8px;font-weight:700;color:var(--off);
+    text-shadow:0 0 10px rgba(255,45,149,.4);}
+  .card p{color:var(--muted);font-size:14.5px;}
+
+  /* ====== LANE DIAGRAM SECTION ====== */
+  .lane-section{background:linear-gradient(180deg,rgba(13,5,24,.6),rgba(24,10,44,.4));
+    border-top:1px solid rgba(255,45,149,.18);border-bottom:1px solid rgba(160,32,255,.18);}
+  .lane-diagram{max-width:520px;margin:20px auto 0;}
+  .lane-legend{display:flex;justify-content:center;gap:22px;margin-top:24px;flex-wrap:wrap;}
+  .lane-legend .item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+    font-weight:600;letter-spacing:.08em;}
+  .lane-legend .swatch{width:14px;height:14px;border-radius:50%;}
+
+  /* ====== PHONE MOCKUP ====== */
+  .phone-wrap{display:flex;justify-content:center;margin-top:20px;}
+  .phone{
+    width:280px;aspect-ratio:9/19.5;border-radius:42px;
+    background:#000;border:9px solid #1a0d2e;
+    box-shadow:
+      0 0 40px rgba(255,45,149,.5),
+      0 0 80px rgba(160,32,255,.35),
+      0 30px 60px rgba(0,0,0,.7);
+    position:relative;overflow:hidden;flex:none;
+  }
+  .phone .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:96px;height:22px;background:#000;border-radius:0 0 16px 16px;z-index:5;
+    border:1px solid rgba(255,45,149,.2);border-top:none;}
+  .p-screen{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 50% 100%,rgba(255,45,149,.25),transparent 55%),
+      radial-gradient(ellipse at 50% 0%,rgba(160,32,255,.2),transparent 45%),
+      linear-gradient(180deg,#0d0518 0%,#180a2c 60%,#0d0518 100%);
+  }
+  .p-topbar{position:absolute;top:34px;left:0;right:0;padding:0 22px;display:flex;
+    justify-content:space-between;font-family:"Orbitron",sans-serif;font-size:10px;
+    color:var(--cyan);letter-spacing:.12em;text-shadow:0 0 6px rgba(32,230,255,.7);}
+  .p-combo{position:absolute;top:62px;left:50%;transform:translateX(-50%);text-align:center;
+    font-family:"Orbitron",sans-serif;}
+  .p-combo .combo-num{font-size:38px;font-weight:900;
+    background:linear-gradient(180deg,#fff,#ff6ec4);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 20px rgba(255,45,149,.7);}
+  .p-combo .combo-lbl{font-size:9px;letter-spacing:.35em;color:var(--muted);margin-top:-2px;}
+  .p-lanes{position:absolute;left:14px;right:14px;top:130px;bottom:70px;
+    display:flex;gap:6px;}
+  .p-lane{flex:1;position:relative;
+    background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,45,149,.05));
+    border-left:1px dashed rgba(255,255,255,.08);
+    border-right:1px dashed rgba(255,255,255,.08);
+    overflow:hidden;
+  }
+  .p-lane::before{content:"";position:absolute;left:0;right:0;top:0;height:60%;
+    background:linear-gradient(180deg,transparent,var(--lane-color,rgba(255,45,149,.15)));
+    opacity:.5;}
+  .p-lane.l1{--lane-color:rgba(255,45,149,.22);}
+  .p-lane.l2{--lane-color:rgba(160,32,255,.22);}
+  .p-lane.l3{--lane-color:rgba(32,230,255,.22);}
+  .p-note{position:absolute;left:50%;transform:translateX(-50%);
+    width:70%;height:16px;border-radius:8px;}
+  .p-note.n-pink{background:linear-gradient(180deg,#ff6ec4,#ff2d95);
+    box-shadow:0 0 12px var(--pink),0 0 22px rgba(255,45,149,.7),inset 0 0 6px rgba(255,255,255,.4);}
+  .p-note.n-violet{background:linear-gradient(180deg,#c46bff,#a020ff);
+    box-shadow:0 0 12px var(--violet),0 0 22px rgba(160,32,255,.7),inset 0 0 6px rgba(255,255,255,.4);}
+  .p-note.n-cyan{background:linear-gradient(180deg,#7ff2ff,#20e6ff);
+    box-shadow:0 0 12px var(--cyan),0 0 22px rgba(32,230,255,.7),inset 0 0 6px rgba(255,255,255,.4);}
+  .p-hitline{position:absolute;left:14px;right:14px;bottom:60px;height:2px;
+    background:linear-gradient(90deg,transparent,var(--pink),var(--cyan),var(--violet),transparent);
+    box-shadow:0 0 12px var(--pink);}
+  .p-rings{position:absolute;left:14px;right:14px;bottom:38px;display:flex;gap:6px;}
+  .p-rings .r{flex:1;display:flex;justify-content:center;}
+  .p-rings .r span{
+    width:36px;height:36px;border-radius:50%;
+    border:2px solid var(--pink);
+    box-shadow:0 0 14px var(--pink),inset 0 0 10px rgba(255,45,149,.3);
+  }
+  .p-rings .r.r2 span{border-color:var(--violet);box-shadow:0 0 14px var(--violet),inset 0 0 10px rgba(160,32,255,.3);}
+  .p-rings .r.r3 span{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan),inset 0 0 10px rgba(32,230,255,.3);}
+
+  /* ====== TRACK LIST ====== */
+  .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;
+    margin-top:20px;}
+  .track{
+    display:flex;align-items:center;gap:16px;
+    background:linear-gradient(90deg,rgba(160,32,255,.08),rgba(255,45,149,.04));
+    border:1px solid rgba(160,32,255,.28);border-radius:14px;padding:16px 18px;
+    transition:.18s;box-shadow:0 0 14px rgba(160,32,255,.08);
+  }
+  .track:hover{border-color:rgba(255,45,149,.55);
+    box-shadow:0 0 22px rgba(255,45,149,.3),inset 0 0 12px rgba(160,32,255,.12);
+    transform:translateX(3px);}
+  .track .num{
+    font-family:"Orbitron",sans-serif;font-size:22px;font-weight:900;
+    color:var(--pink);text-shadow:0 0 10px rgba(255,45,149,.7);
+    min-width:34px;
+  }
+  .track .meta{flex:1;min-width:0;}
+  .track .nm{font-size:16px;font-weight:700;color:var(--off);letter-spacing:.03em;}
+  .track .ar{font-size:12px;color:var(--muted);margin-top:2px;letter-spacing:.08em;}
+  .chip{
+    background:rgba(32,230,255,.14);border:1px solid rgba(32,230,255,.5);
+    color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.14em;
+    padding:5px 10px;border-radius:999px;
+    box-shadow:0 0 10px rgba(32,230,255,.35),inset 0 0 8px rgba(32,230,255,.15);
+    text-shadow:0 0 6px rgba(32,230,255,.8);
+    white-space:nowrap;
+  }
+
+  /* ====== FAQ ====== */
+  .faq-list{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+  .faq{
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(160,32,255,.05));
+    border:1px solid rgba(160,32,255,.3);
+    border-radius:14px;padding:18px 22px;
+    box-shadow:0 0 14px rgba(160,32,255,.08);
+  }
+  .faq h4{font-size:16px;font-weight:700;color:var(--off);margin-bottom:6px;
+    text-shadow:0 0 10px rgba(255,45,149,.4);}
+  .faq p{color:var(--muted);font-size:14.5px;}
+
+  /* ====== FOOTER ====== */
+  footer{
+    padding:34px 22px;text-align:center;
+    color:var(--muted);font-size:13px;
+    border-top:1px solid rgba(255,45,149,.22);
+    background:linear-gradient(180deg,transparent,rgba(13,5,24,.6));
+  }
+  footer .foot-brand{font-family:"Orbitron",sans-serif;font-weight:900;letter-spacing:.18em;
+    color:var(--pink);text-shadow:0 0 12px rgba(255,45,149,.7);font-size:14px;margin-bottom:8px;}
+  footer .pkg{font-family:"Orbitron",sans-serif;font-size:11px;letter-spacing:.12em;
+    color:var(--cyan);opacity:.8;margin-top:6px;}
+  footer .foot-links{margin-top:10px;}
+  footer .foot-links a{margin:0 8px;color:var(--muted);}
+  footer .foot-links a:hover{color:var(--pink);text-shadow:0 0 8px rgba(255,45,149,.7);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navbar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      PINKBEAT
+    </div>
+    <div class="navlinks">
+      <a class="nav-item" href="#features">Features</a>
+      <a class="nav-item" href="#lanes">3-Lane</a>
+      <a class="nav-item" href="#preview">Preview</a>
+      <a class="nav-item" href="#tracks">Tracks</a>
+      <a class="nav-item" href="#faq">FAQ</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">NEON RHYTHM // PLINKO PULSE</div>
+    <h1 class="title">PINK<span class="flick">BEAT</span></h1>
+    <p class="lead">
+      Tap the beats. Ride the drop. Three glowing lanes, a hit ring at the base,
+      and a soundtrack that punches through the neon fog of a cyberpunk club — pure rhythm reflex.
+    </p>
+    <div class="cta-row">
+      <a class="cta" href="#tracks">Play Beats</a>
+      <a class="cta alt" href="#tracks">See Tracks</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="k">BPM RANGE</div><div class="v">90 – 180</div></div>
+      <div class="stat"><div class="k">NOTES / TRACK</div><div class="v">640+</div></div>
+      <div class="stat"><div class="k">TIMING PRECISION</div><div class="v">98.4%</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Signal Kit</h2>
+    <p class="sub">Everything you need to chase a perfect chain — from lane feel to leaderboards, tuned for reflex rhythm.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2d95" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3>Perfect Timing</h3>
+        <p>Frame-accurate hit windows with Perfect, Good and Early cues — every tap is scored down to the millisecond.</p>
+      </div>
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20e6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        </div>
+        <h3>Curated Tracks</h3>
+        <p>A rotating catalog of synthwave, phonk and neon-pop beats charted by hand across three difficulty tiers.</p>
+      </div>
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a020ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l7-16 3 8 4-5 2 13"/></svg>
+        </div>
+        <h3>Skins & Themes</h3>
+        <p>Repaint notes, rings and lane backdrops. Unlock Vaporwave, Blackout Pink, Grid Runner and more.</p>
+      </div>
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2d95" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        </div>
+        <h3>Difficulty Modes</h3>
+        <p>Easy, Hardcore and Insane. Charts get denser, note speed climbs, and hit windows tighten under pressure.</p>
+      </div>
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#20e6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        </div>
+        <h3>Combo System</h3>
+        <p>Chain clean hits to ignite a multiplier that maxes out at ×8. Miss a beat and the combo drops in a flash.</p>
+      </div>
+      <div class="card">
+        <div class="ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a020ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M6 3h12v4a6 6 0 01-12 0V3z"/><path d="M6 5H3a3 3 0 003 3M18 5h3a3 3 0 01-3 3"/></svg>
+        </div>
+        <h3>Global Ranks</h3>
+        <p>Per-track leaderboards, a weekly circuit and a persistent all-time top 500 for the tap purists.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lanes" class="lane-section">
+  <div class="wrap">
+    <h2>3-Lane Hit System</h2>
+    <p class="sub">Three vertical channels. Notes fall from the top. When the beat crosses the hit ring, you tap the matching lane — clean windows glow, misses vanish into the grid.</p>
+    <div class="lane-diagram">
+      <svg viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-lane hit system diagram">
+        <defs>
+          <linearGradient id="lanePink" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#ff2d95" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#ff2d95" stop-opacity=".35"/>
+          </linearGradient>
+          <linearGradient id="laneViolet" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#a020ff" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#a020ff" stop-opacity=".35"/>
+          </linearGradient>
+          <linearGradient id="laneCyan" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#20e6ff" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#20e6ff" stop-opacity=".35"/>
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- lane fills -->
+        <rect x="60"  y="10" width="120" height="260" fill="url(#lanePink)"/>
+        <rect x="190" y="10" width="120" height="260" fill="url(#laneViolet)"/>
+        <rect x="320" y="10" width="120" height="260" fill="url(#laneCyan)"/>
+
+        <!-- lane borders -->
+        <line x1="60"  y1="10" x2="60"  y2="270" stroke="#ff2d95" stroke-opacity=".55" stroke-dasharray="4 4"/>
+        <line x1="180" y1="10" x2="180" y2="270" stroke="#ff2d95" stroke-opacity=".35" stroke-dasharray="4 4"/>
+        <line x1="190" y1="10" x2="190" y2="270" stroke="#a020ff" stroke-opacity=".35" stroke-dasharray="4 4"/>
+        <line x1="310" y1="10" x2="310" y2="270" stroke="#a020ff" stroke-opacity=".55" stroke-dasharray="4 4"/>
+        <line x1="320" y1="10" x2="320" y2="270" stroke="#20e6ff" stroke-opacity=".55" stroke-dasharray="4 4"/>
+        <line x1="440" y1="10" x2="440" y2="270" stroke="#20e6ff" stroke-opacity=".55" stroke-dasharray="4 4"/>
+
+        <!-- falling notes -->
+        <rect x="80"  y="40"  width="80" height="18" rx="9" fill="#ff2d95" filter="url(#glow)"/>
+        <rect x="210" y="80"  width="80" height="18" rx="9" fill="#a020ff" filter="url(#glow)"/>
+        <rect x="340" y="130" width="80" height="18" rx="9" fill="#20e6ff" filter="url(#glow)"/>
+        <rect x="80"  y="170" width="80" height="18" rx="9" fill="#ff2d95" opacity=".7" filter="url(#glow)"/>
+
+        <!-- hit line -->
+        <line x1="60" y1="270" x2="440" y2="270" stroke="#ff2d95" stroke-width="2" filter="url(#glow)"/>
+
+        <!-- hit rings -->
+        <circle cx="120" cy="270" r="26" fill="none" stroke="#ff2d95" stroke-width="3" filter="url(#glow)"/>
+        <circle cx="250" cy="270" r="26" fill="none" stroke="#a020ff" stroke-width="3" filter="url(#glow)"/>
+        <circle cx="380" cy="270" r="26" fill="none" stroke="#20e6ff" stroke-width="3" filter="url(#glow)"/>
+
+        <!-- labels -->
+        <text x="120" y="315" text-anchor="middle" fill="#f6f0ff" font-family="Orbitron,sans-serif" font-size="13" font-weight="700" letter-spacing="2">LANE 1</text>
+        <text x="250" y="315" text-anchor="middle" fill="#f6f0ff" font-family="Orbitron,sans-serif" font-size="13" font-weight="700" letter-spacing="2">LANE 2</text>
+        <text x="380" y="315" text-anchor="middle" fill="#f6f0ff" font-family="Orbitron,sans-serif" font-size="13" font-weight="700" letter-spacing="2">LANE 3</text>
+      </svg>
+    </div>
+    <div class="lane-legend">
+      <div class="item"><span class="swatch" style="background:#ff2d95;box-shadow:0 0 10px #ff2d95;"></span>Pink — snare</div>
+      <div class="item"><span class="swatch" style="background:#a020ff;box-shadow:0 0 10px #a020ff;"></span>Violet — kick</div>
+      <div class="item"><span class="swatch" style="background:#20e6ff;box-shadow:0 0 10px #20e6ff;"></span>Cyan — synth</div>
+    </div>
+  </div>
+</section>
+
+<section id="preview">
+  <div class="wrap">
+    <h2>In the Lane</h2>
+    <p class="sub">A live snapshot of a track. Notes stream down, the combo counter climbs, and the hit ring pulses with the drop.</p>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="p-screen">
+          <div class="p-topbar">
+            <span>◉ REC</span>
+            <span>128 BPM</span>
+          </div>
+          <div class="p-combo">
+            <div class="combo-num">×247</div>
+            <div class="combo-lbl">COMBO</div>
+          </div>
+          <div class="p-lanes">
+            <div class="p-lane l1">
+              <div class="p-note n-pink" style="top:8%;"></div>
+              <div class="p-note n-pink" style="top:52%;"></div>
+            </div>
+            <div class="p-lane l2">
+              <div class="p-note n-violet" style="top:24%;"></div>
+              <div class="p-note n-violet" style="top:68%;"></div>
+            </div>
+            <div class="p-lane l3">
+              <div class="p-note n-cyan" style="top:40%;"></div>
+              <div class="p-note n-cyan" style="top:82%;"></div>
+            </div>
+          </div>
+          <div class="p-hitline"></div>
+          <div class="p-rings">
+            <div class="r"><span></span></div>
+            <div class="r r2"><span></span></div>
+            <div class="r r3"><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <h2>Track Preview</h2>
+    <p class="sub">A slice of the current setlist. New charts drop into the rotation every circuit reset.</p>
+    <div class="tracks">
+      <div class="track">
+        <div class="num">01</div>
+        <div class="meta">
+          <div class="nm">Neon Sundown</div>
+          <div class="ar">MIDNIGHT RUNWAY</div>
+        </div>
+        <div class="chip">92 BPM</div>
+      </div>
+      <div class="track">
+        <div class="num">02</div>
+        <div class="meta">
+          <div class="nm">Chrome Heartbeat</div>
+          <div class="ar">VELVET GHOST</div>
+        </div>
+        <div class="chip">108 BPM</div>
+      </div>
+      <div class="track">
+        <div class="num">03</div>
+        <div class="meta">
+          <div class="nm">Pink Static</div>
+          <div class="ar">ANALOG WAVES</div>
+        </div>
+        <div class="chip">124 BPM</div>
+      </div>
+      <div class="track">
+        <div class="num">04</div>
+        <div class="meta">
+          <div class="nm">Violet Overdrive</div>
+          <div class="ar">SYNTHKIDS</div>
+        </div>
+        <div class="chip">140 BPM</div>
+      </div>
+      <div class="track">
+        <div class="num">05</div>
+        <div class="meta">
+          <div class="nm">Cyanide Bloom</div>
+          <div class="ar">HALO CIRCUIT</div>
+        </div>
+        <div class="chip">168 BPM</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <p class="sub">The short version — everything you need before the first drop.</p>
+    <div class="faq-list">
+      <div class="faq">
+        <h4>Does PinkBeat need an internet connection?</h4>
+        <p>No. Core tracks and difficulty modes run fully offline. Leaderboards and weekly circuits sync when you reconnect.</p>
+      </div>
+      <div class="faq">
+        <h4>Is there a note editor or custom chart support?</h4>
+        <p>Not yet — every track is hand-charted by the studio for consistency across difficulty tiers.</p>
+      </div>
+      <div class="faq">
+        <h4>How is timing calibrated on different phones?</h4>
+        <p>Head into Settings → Calibration and tap along to a metronome. PinkBeat learns your audio latency and adjusts hit windows in real time.</p>
+      </div>
+      <div class="faq">
+        <h4>Do skins affect gameplay?</h4>
+        <p>Skins are visual only. Note colors change, but hit windows, note speeds and scoring stay identical.</p>
+      </div>
+      <div class="faq">
+        <h4>What Android versions are supported?</h4>
+        <p>Android 8.0 (Oreo) and up. PinkBeat is optimized for 60 fps and gracefully scales visuals on lower-end devices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-brand">PINKBEAT</div>
+  <div>© 2026 PinkBeat. Neon rhythm for Android.</div>
+  <div class="pkg">com.pink.beat.ts</div>
+  <div class="foot-links">
+    <a href="#features">Features</a>·
+    <a href="#lanes">3-Lane</a>·
+    <a href="#preview">Preview</a>·
+    <a href="#tracks">Tracks</a>·
+    <a href="#faq">FAQ</a>
+  </div>
+</footer>
+
+</body>
+</html>
